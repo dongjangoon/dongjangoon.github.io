@@ -3,11 +3,12 @@ remote_theme: "mmistakes/minimal-mistakes@4.27.3"
 minimal_mistakes_skin: "default" # "air", "aqua", "contrast", "dark", "dirt", "neon", "mint", "plum", "sunrise"
 
 # Site Configuration
-title: "Tech Blog - K8s, Monitoring & AI"
+title: "Donghyun Kim"
+subtitle: "LLM Serving & GPU Platforms"
 name: "dongjangoon"
 description: >-
-  Exploring Kubernetes, monitoring, observability, and AI/ML in cloud-native environments. 
-  Sharing insights on Prometheus, Grafana, OpenTelemetry, and building intelligent systems.
+  Notes on LLM inference serving, GPU platforms, Kubernetes, and observability.
+  Experiments and write-ups on vLLM, KV cache routing, speculative decoding, and running them in production.
 url: "https://dongjangoon.github.io"
 baseurl: ""
 repository: "dongjangoon/dongjangoon.github.io"
@@ -26,7 +27,7 @@ analytics:
 # Author
 author:
   name: "dongjangoon"
-  bio: "DevOps Engineer & Cloud Native Enthusiast"
+  bio: "Software Engineer working on LLM inference serving and GPU platforms"
   location: "South Korea"
   email: 
   links:
