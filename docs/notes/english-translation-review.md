@@ -49,3 +49,17 @@
 - Redis 글. "Cluster Bus: 16379 포트 사용"은 기본 포트 6379일 때만 맞다(bus 포트 = data 포트 + 10000).
 - Redis 글. Redis Cluster 그림 안쪽 줄이 테두리보다 1칸 짧다(원문 그대로).
 - containerd 글. "opensearch 작업 역시도 … cordon 작업 과정이 먼저 선행되었어야 하는 부분입니다"를 "cordon부터 했어야 했다"로 옮겼다.
+
+## 2025-09 중순 ~ 2025-10 글
+
+- Claude Code 오픈소스 기여 도전기 1, 3편. "Grafana Foundation"이라는 조직은 없다. Grafana Labs를 뜻하는 것으로 보인다. 영어판은 원문대로 두었다.
+- 도전기 1편. "생산성 있는 기여: 60%의 DevOps 팀이…"에서 "생산성 있는"의 의미와 60% 수치의 출처가 불분명하다.
+- 도전기 1편. 2편 예고가 "Alloy-Kafka 통합과 이슈 재현"인데 실제 2편은 k3d와 ingress-nginx 구성이다.
+- 도전기 3편. 코드 주석 "// 로그 수집"이 Alloy 자체 로깅을 설정하는 `logging {}` 블록 위에 있다.
+- 도전기 4편. "사용자가 기존 분산 모드 Loki를 제거했습니다"만 AI 화자 시점이다. 영어판도 "The user removed"로 두었다.
+- OpenStack DNS 글. "`openstacklocal` 도메인을 통해 서로를 인식하고 넘버링"의 동작 방식이 불분명하다.
+- OpenStack DNS 글. "오픈소스이고 검토가 부족하다고 생각해 적용은 보류"의 이유가 불분명하다(kubelet도 오픈소스).
+- OpenSearch ulimit 글. "65536  # 64KB로 제한됨". `ulimit -l` 단위는 KB라서 64MB로 보인다.
+- Cinder 글. "fsGroup을 3000으로 설정해도"인데 예시는 fsGroup 2000이다.
+- Cinder 글. excerpt "Storageclass로 … Driver로 사용하며"는 조사 오타로 보인다.
+- 원문은 "Openstack", "Github", "Storageclass"로 쓰지만 영어판은 "OpenStack", "GitHub", "StorageClass"로 통일했다.
