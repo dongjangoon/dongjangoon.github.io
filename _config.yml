@@ -74,9 +74,24 @@ collections:
 include:
   - _pages
 
+# Repo-internal files that must not be published
+exclude:
+  - docs
+  - scripts
+  - vendor
+  - _workspace
+  - CLAUDE.md
+  - README.md
+  - firestore.rules
+  - layout-test.html
+  - assets/images/README.md
+  - Gemfile
+  - Gemfile.lock
+
 # Sass/SCSS
 sass:
   sass_dir: _sass
+  sourcemap: never # do not publish main.css.map
   style: compressed # https://sass-lang.com/documentation/file.SASS_REFERENCE.html#output_style
 
 # Outputting
@@ -95,15 +110,7 @@ plugins:
   - jekyll-include-cache
   - jekyll-seo-tag
   - jekyll-github-metadata
-  - jekyll-algolia
-
-# mimic GitHub Pages with --safe
-whitelist:
-  - jekyll-paginate
-  - jekyll-sitemap
-  - jekyll-gist
-  - jekyll-feed
-  - jekyll-include-cache
+  - jekyll-remote-theme
 
 # Archives
 category_archive:
