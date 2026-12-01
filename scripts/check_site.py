@@ -87,9 +87,14 @@ def post_url(site: Path, name: str) -> str | None:
     return None
 
 
+def plain_quotes(text: str) -> str:
+    """Undo kramdown's smart quotes so titles compare equal to front matter."""
+    return text.translate(str.maketrans({"\u2018": "'", "\u2019": "'", "\u201c": '"', "\u201d": '"'}))
+
+
 def page_title(path: Path) -> str:
     match = re.search(r"<title>(.*?)</title>", path.read_text(encoding="utf-8"), re.S)
-    return html.unescape(match.group(1)).strip() if match else ""
+    return plain_quotes(html.unescape(match.group(1))).strip() if match else ""
 
 
 def html_lang(path: Path) -> str:
@@ -173,7 +178,8 @@ def check_translated(site: Path) -> list[str]:
         en_page = site / LANG_PREFIX / url
         if html_lang(site / url) != "ko":
             errors.append(f"check_translated: {url} should be lang=ko")
-        if html_lang(en_page) != "en" or front_matter(post).get("title", "") not in page_title(en_page):
+        title = plain_quotes(front_matter(post).get("title", ""))
+        if html_lang(en_page) != "en" or title not in page_title(en_page):
             errors.append(f"check_translated: {LANG_PREFIX}/{url} does not show the English post")
     return errors
 
