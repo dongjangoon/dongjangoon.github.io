@@ -21,7 +21,7 @@ This technical blog covers advanced topics in:
 - **Theme**: minimal-mistakes 4.27.3 via `remote_theme`, with local overrides in `_layouts/` and `_includes/`
 - **Language**: Ruby with Bundler dependency management
 - **CI/CD**: `.github/workflows/pages.yml` builds on every PR and deploys on push to `main`. The Pages source must be set to "GitHub Actions". The `github-pages` gem and the legacy branch build are not used, so plugins are not limited to the Pages allow-list
-- **Build checks**: `python3 scripts/check_site.py _site` runs in CI. It fails if a URL listed in `scripts/baseline-urls.txt` disappears or if repo-internal files are published. Renaming a post or changing its date or categories changes its URL and trips this check
+- **Build checks**: `python3 scripts/check_site.py _site` runs in CI. It fails if a URL listed in `scripts/baseline-urls.txt` disappears or if repo-internal files are published. Renaming, deleting, or unpublishing a post, or changing its date or categories, removes a URL and trips this check. Update the baseline when that is intended
 
 ### Content Structure
 ```
@@ -110,7 +110,7 @@ excerpt: "Brief description for SEO and listings"
 ### Jekyll Configuration
 Key `_config.yml` settings:
 - **Permalink structure**: `/:categories/:year/:month/:day/:title/`
-- **Plugins**: feed, sitemap, seo-tag, paginate, gist, github-metadata
+- **Plugins**: remote-theme, feed, sitemap, seo-tag, paginate, gist, github-metadata, include-cache
 - **Markdown**: Kramdown with GFM input
 - **Highlighter**: Rouge for syntax highlighting
 

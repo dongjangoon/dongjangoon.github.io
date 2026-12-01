@@ -20,6 +20,8 @@ jobs:
       - uses: actions/checkout@v4
       - uses: ruby/setup-ruby@v1
         with:
+          # Gemfile.lock pins prebuilt google-protobuf gems that require Ruby < 3.4
+          # on x86_64-linux. Re-lock before moving to Ruby 3.4 or an ARM runner.
           ruby-version: "3.3"
           bundler-cache: true
       - name: Check translations
