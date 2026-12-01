@@ -17,20 +17,22 @@ This technical blog covers advanced topics in:
 ## 🏗️ Technical Architecture
 
 ### Platform
-- **Framework**: Jekyll 4.x with GitHub Pages
-- **Theme**: Minima with extensive customizations
+- **Framework**: Jekyll 4.x, published on GitHub Pages
+- **Theme**: minimal-mistakes 4.27.3 via `remote_theme`, with local overrides in `_layouts/` and `_includes/`
 - **Language**: Ruby with Bundler dependency management
-- **CI/CD**: Automatic deployment via GitHub Actions on push to `main`
+- **CI/CD**: `.github/workflows/pages.yml` builds on every PR and deploys on push to `main`. The Pages source must be set to "GitHub Actions". The `github-pages` gem and the legacy branch build are not used, so plugins are not limited to the Pages allow-list
+- **Build checks**: `python3 scripts/check_site.py _site` runs in CI. It fails if a URL listed in `scripts/baseline-urls.txt` disappears or if repo-internal files are published. Renaming a post or changing its date or categories changes its URL and trips this check
 
 ### Content Structure
 ```
-├── _posts/          # 18 blog posts (2,900+ lines of technical content)
-├── _layouts/        # Custom layout overrides (default.html)
-├── _includes/       # Reusable components (head.html)
+├── _posts/          # Blog posts
+├── _layouts/        # Custom layout overrides (home.html)
+├── _includes/       # Theme overrides and custom includes (head/custom.html, footer/custom.html)
+├── _pages/          # Archive, categories, tags, search pages
+├── scripts/         # Build checks (not published)
+├── docs/            # Design specs and plans (not published)
 ├── _config.yml      # Jekyll configuration
 ├── assets/          # Static assets (CSS, images)
-├── categories.html  # Category browsing page
-├── archive.html     # Date-based archive
 └── about.markdown   # About page
 ```
 
@@ -141,7 +143,7 @@ bundle update
 git add _posts/your-new-post.md
 git commit -m "feat: add post about kubernetes monitoring"
 git push origin main
-# ↳ Automatically deploys to GitHub Pages
+# ↳ The Actions workflow builds and deploys to GitHub Pages
 ```
 
 ## 🎯 Content Strategy
