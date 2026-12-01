@@ -383,7 +383,7 @@ In part 5, on the now-stable environment, I will cover the following.
 
 1. **Real performance testing**: measuring the throughput limits of single binary mode
 2. **Custom dashboards**: building an integrated Loki + Alloy + Kafka monitoring dashboard
-3. **Alerting**: creating AlertManager rules based on the log error rate
+3. **Alerting**: creating Alertmanager rules based on the log error rate
 4. **Code analysis**: reviewing Grafana Alloy's Kafka integration code
 
 ## Closing thoughts
