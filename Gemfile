@@ -13,6 +13,7 @@ group :jekyll_plugins do
   gem "jekyll-gist"
   gem "jekyll-github-metadata"
   gem "jekyll-include-cache"
+  gem "jekyll-polyglot"
 end
 
 # Windows and JRuby does not include zoneinfo files, so bundle the tzinfo-data gem

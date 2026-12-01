@@ -9,6 +9,8 @@ Exit code 0 on pass, 1 on any failure. One line per failed assertion.
 """
 from __future__ import annotations
 
+import html
+import re
 import sys
 from pathlib import Path
 
@@ -46,8 +48,116 @@ def check_no_junk(site: Path) -> list[str]:
     return [f"check_no_junk: {name} is published" for name in JUNK if (site / name).exists()]
 
 
+POSTS = REPO / "_posts"
+EN_POSTS = POSTS / LANG_PREFIX
+HANGUL = re.compile(r"[\uac00-\ud7a3]")
+POST_NAME = re.compile(r"(\d{4})-(\d{2})-(\d{2})-(.+)\.md$")
+
+
+def front_matter(path: Path) -> dict[str, str]:
+    """Top-level scalar front matter values as raw strings (quotes stripped)."""
+    lines = path.read_text(encoding="utf-8").split("\n")
+    values: dict[str, str] = {}
+    if not lines or lines[0].strip() != "---":
+        return values
+    for line in lines[1:]:
+        if line.strip() == "---":
+            break
+        match = re.match(r"([A-Za-z_]+):\s*(.*)$", line)
+        if match:
+            values[match.group(1)] = match.group(2).strip().strip('"').strip("'")
+    return values
+
+
+def post_url(site: Path, name: str) -> str | None:
+    """Site-relative page of a post, found by its slug.
+
+    The date in the URL can differ from the filename by a day because the
+    site timezone is Asia/Seoul, so only the slug is matched.
+    """
+    match = POST_NAME.match(name)
+    if not match:
+        return None
+    slug = match.group(4)
+    for path in site.glob(f"**/[0-9][0-9][0-9][0-9]/[0-9][0-9]/[0-9][0-9]/{slug}/index.html"):
+        rel = path.relative_to(site).as_posix()
+        if rel.split("/")[0] != LANG_PREFIX:
+            return rel
+    return None
+
+
+def page_title(path: Path) -> str:
+    match = re.search(r"<title>(.*?)</title>", path.read_text(encoding="utf-8"), re.S)
+    return html.unescape(match.group(1)).strip() if match else ""
+
+
+def published_posts() -> list[Path]:
+    return [p for p in sorted(POSTS.glob("*.md")) if front_matter(p).get("published") != "false"]
+
+
+def english_posts() -> list[Path]:
+    return sorted(EN_POSTS.glob("*.md")) if EN_POSTS.is_dir() else []
+
+
+def check_en_tree(site: Path) -> list[str]:
+    missing = [p for p in sorted(read_baseline()) if not (site / LANG_PREFIX / p).is_file()]
+    return [f"check_en_tree: missing {LANG_PREFIX}/{p}" for p in missing]
+
+
+def check_pagination(site: Path) -> list[str]:
+    ko = len([d for d in site.glob("page*") if d.is_dir()])
+    en = len([d for d in (site / LANG_PREFIX).glob("page*") if d.is_dir()])
+    return [] if ko == en and ko > 0 else [f"check_pagination: {ko} Korean pages, {en} English pages"]
+
+
+def check_fallback(site: Path) -> list[str]:
+    """A post without a translation shows the Korean original under /en/."""
+    translated = {p.name for p in english_posts()}
+    errors = []
+    for post in published_posts():
+        if post.name in translated:
+            continue
+        url = post_url(site, post.name)
+        if url is None:
+            errors.append(f"check_fallback: {post.name} not built")
+            continue
+        en_page = site / LANG_PREFIX / url
+        if not en_page.is_file() or page_title(en_page) != page_title(site / url):
+            errors.append(f"check_fallback: {LANG_PREFIX}/{url} does not fall back to the Korean post")
+    return errors
+
+
+def check_translated(site: Path) -> list[str]:
+    errors = []
+    for post in english_posts():
+        url = post_url(site, post.name)
+        if url is None:
+            errors.append(f"check_translated: no Korean page for {post.name}")
+            continue
+        ko_title, en_title = page_title(site / url), page_title(site / LANG_PREFIX / url)
+        if not HANGUL.search(ko_title):
+            errors.append(f"check_translated: Korean page {url} has a non-Korean title")
+        if HANGUL.search(en_title) or front_matter(post).get("title", "") not in en_title:
+            errors.append(f"check_translated: {LANG_PREFIX}/{url} does not show the English post")
+    return errors
+
+
+def check_listing_isolation(site: Path) -> list[str]:
+    """English titles must not leak into Korean listings."""
+    listings = [site / "index.html", site / "archive" / "index.html"]
+    listings += sorted(site.glob("page*/index.html"))
+    errors = []
+    for post in english_posts():
+        title = html.escape(front_matter(post).get("title", ""), quote=False)
+        for listing in listings:
+            if title and title in listing.read_text(encoding="utf-8"):
+                errors.append(f"check_listing_isolation: '{title}' appears in {listing.relative_to(site)}")
+    return errors
+
+
 PARITY_CHECKS = [check_baseline, check_no_junk]
-I18N_CHECKS: list = []
+I18N_CHECKS = [check_en_tree, check_pagination, check_fallback, check_translated,
+               check_listing_isolation]
 
 
 def main(argv: list[str]) -> int:

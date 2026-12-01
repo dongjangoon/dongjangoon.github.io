@@ -28,7 +28,7 @@ jobs:
           JEKYLL_ENV: production
           JEKYLL_GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
       - name: Check built site
-        run: python3 scripts/check_site.py _site
+        run: python3 scripts/check_site.py _site --i18n
       - uses: actions/upload-pages-artifact@v3
         if: github.event_name != 'pull_request'
         with:
