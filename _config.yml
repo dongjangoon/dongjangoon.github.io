@@ -70,6 +70,15 @@ collections:
     output: true
     permalink: /:categories/:year/:month/:day/:title/
 
+# Languages (jekyll-polyglot)
+# Korean is the default and stays at /. English is built under /en/.
+# A post or page without `lang` is Korean. Pages with no English version
+# fall back to the Korean one under /en/.
+languages: ["ko", "en"]
+default_lang: "ko"
+exclude_from_localization: ["assets", "robots.txt"]
+parallel_localization: false
+
 # Reading Files
 include:
   - _pages
@@ -104,13 +113,13 @@ future: true
 # Plugins (previously gems:)
 plugins:
   - jekyll-paginate
-  - jekyll-sitemap
   - jekyll-gist
   - jekyll-feed
   - jekyll-include-cache
   - jekyll-seo-tag
   - jekyll-github-metadata
   - jekyll-remote-theme
+  - jekyll-polyglot
 
 # Archives
 category_archive:

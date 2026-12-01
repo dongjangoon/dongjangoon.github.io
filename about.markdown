@@ -9,9 +9,7 @@ toc: true
 toc_sticky: true
 ---
 
-DevOps와 SRE 개발자 김동현입니다. 좋은 아키텍처와 좋은 커뮤니케이션이란 무엇일까에 대해 고민하고 있습니다.
-
-DevOps를 통해 더욱 편리한 개발 환경을 갖추고 모니터링의 표준화를 통해 문제 해결에 접근하는 것에 관심이 많습니다.
+LLM 추론 서빙과 GPU 플랫폼을 다루는 소프트웨어 엔지니어 김동현입니다. 새로운 기술을 배우고 적용하는 것을 좋아하고, 복잡한 것보다 단순한 것을 선호합니다. 명확한 커뮤니케이션을 중요하게 생각하며 작은 단계를 하나씩 밟아 나갑니다.
 
 ## Contact
 
@@ -24,69 +22,64 @@ DevOps를 통해 더욱 편리한 개발 환경을 갖추고 모니터링의 표
 ### LG CNS - AI아키텍처 팀
 **Application Architect** | *2025.01 - Present*
 
-#### XXX 기관 Gen AI 플랫폼 구축 프로젝트 (2025.07 -)
-- NHN Cloud NKS의 PaaS 환경과 IaaS 환경에서의 Outer Architecture(K8s, Redis, Monitoring, Logging, Tracing) 부분을 담당
-- K8s 환경에서 GPU 노드를 사용하는 솔루션 설치 및 gpu-operator와 vllm을 통한 LLM 모델의 서빙을 구축
-- 외부망과 내부망을 동시에 사용해야 하는 상황에서 CoreDNS 설정을 통해 내부 DNS 서버 및 멀티 클러스터 통신 환경 구축
-- Grafana, Prometheus, Opentelemetry Agent, Collector, Jaeger, EFK(OpenSearch 사용)으로 멀티 클러스터 환경에서 표준 모니터링 시스템 구축
-- Redis Instance 3개를 엮어 쿼럼을 갖춘 Sentinel 구성을 통해 HA 보장
+#### XX은행 AI 플랫폼 Hybrid Cloud DR 아키텍처 (2026.08 -)
 
-#### XX은행 Gen AI 플랫폼 구축 프로젝트 (2025.02 -)
-- 사내 문서 및 데이터를 기반으로 한 전사적 업무 자동화 및 업무 도움 AI 플랫폼 구축 프로젝트
-- 온프레미스 K8s 기반 환경에서 Frontend, Backend, 자사 AI 서비스 플랫폼 및 여러 솔루션의 CI/CD 환경 구성 (Gitlab CI/CD)
-- Grafana, Prometheus, Loki, Promtail, Opentelemetry Agent, Collector와 Tempo로 표준 모니터링 및 알림 체계 구축
-- vllm, dcgm-exporter 등으로 LLM 모니터링 → KV Cache, token output, process hang 여부 등을 모니터링하고 이를  통해 기존 TP1이던 GPU 구성을 TP2 구성으로 최적화 및 vllm context-length, batch size 등 파라미터 조절로 성능 최적화 경험
+온프레미스 AI 플랫폼의 Azure 기반 재해 복구 구성
 
----
+- 온프레미스 RKE2/Rancher와 Azure AKS 사이의 DR 아키텍처를 설계하고, failover 테스트를 완료한 뒤 failover runbook을 작성
+- 사내 코딩 어시스턴트용 Qwen3.8-27B를 speculative decoding(모델 내장 MTP head)으로 서빙했고, 운영 트래픽 7일 기준 draft acceptance rate 약 70%를 확인
+- LiteLLM 기반 LLM Gateway를 도입해 LLM 호출의 진입점을 하나로 통합
 
-## Tech Stack
+#### XXX 기관 Gen AI 플랫폼 구축 프로젝트 (2025.07 - 2026.05)
 
-**DevOps & Infrastructure**
-- Kubernetes (AWS, NHN Cloud, On-premise), Helm, Docker
-- Prometheus, Grafana, EFK (OpenSearch), Loki, Tempo, Thanos, OpenTelemetry, K6
-- vllm, LLMOps
-- Redis, Nginx
-- Git, GitLab, GitHub Actions, Tekton, ArgoCD
+사용자 400만 명 규모의 IaaS + PaaS 하이브리드 멀티 클러스터 플랫폼
 
-**Programming & Frameworks**
-- Linux, Shell Script, Python
-- Java, Kotlin & Spring
-- TypeScript & NestJS
+- B200 GPU Farm에서 gpt-oss-120b, Qwen 시리즈, EXAONE 4.0, Gemma 4, Whisper를 서빙. LLM에는 GPU를 통째로 할당하고 embedding, OCR, STT 모델은 MIG로 GPU를 분할
+- Prometheus metric trigger와 업무 시간 warm-up용 cron trigger를 결합한 KEDA 기반 vLLM autoscaling 설계
+- Langfuse와 LiteLLM으로 병목 LangGraph 노드를 추적해 처리량을 59 TPS에서 72 TPS로 개선
+- 운영 노드에서 반복되던 nvidia-smi hang의 발생 조건이 긴 uptime(60일 이상)임을 확인하고, NVIDIA upstream issue와 대조해 벤더에 escalation. GPU firmware 결함으로 확정됐고, 수정 전까지 재부팅 주기 가이드로 LLM 서빙 가용성을 유지
 
----
+#### XX은행 Gen AI 플랫폼 구축 프로젝트 (2025.02 - 2025.07)
+
+7개 서비스를 제공하는 전사 AI 플랫폼
+
+- vLLM(TP2, batching 및 memory 파라미터)과 애플리케이션 계층을 튜닝해 TTFT를 38%(5.5s → 3.4s), 응답 시간을 31%(18.9s → 13.0s) 개선
+- DCGM Exporter, vLLM metric, OpenTelemetry, Tempo로 observability stack을 구축하고, 동시 사용자 322명으로 12시간 무중단 운영을 검증
+
+#### 그 외 프로젝트
+
+- 폐쇄망 RHEL + Podman 환경의 FinOps 시스템 구축 (2026.08)
+- 코어뱅킹 지식 검색 챗봇 연동 아키텍처 설계 (2026.06 - 2026.08)
+- XX은행 Agentic OLAP 분석 환경 구축 (2026.06)
+
+## Open Source
+
+- **KEDA HTTP Add-on** ([issue #1692](https://github.com/kedacore/http-add-on/issues/1692)). 낮은 request rate가 소수점 셋째 자리 반올림 과정에서 0으로 잘리는 것이 scaling 실패의 원인임을 찾았고, [PR #1708](https://github.com/kedacore/http-add-on/pull/1708)에서 수정
+- **vLLM** ([PR #68620](https://github.com/vllm-project/vllm/pull/68620)). speculative decoding draft dtype 수정에 대한 CUDA 검증을 제공해 mean acceptance length가 1.00에서 3.93으로 회복됨을 확인. 실험 과정은 [이 글]({{ site.baseurl }}{% post_url 2026-11-23-speculative-decoding-2-drafter-and-dtype %})에 정리
+
+## Skills
+
+- **Infrastructure**: Kubernetes, Helm, Docker, Terraform, Linux
+- **AI/ML serving**: vLLM, LiteLLM, Langfuse
+- **Observability**: Prometheus, Grafana, OpenTelemetry, Jaeger, Loki, Tempo, OpenSearch
+- **CI/CD**: GitHub Actions, GitLab CI/CD, Jenkins, ArgoCD
+- **Cloud**: AWS, NHN Cloud NKS
+- **Backend**: Kotlin, Java, Spring Boot, Python
 
 ## Certifications
 
-- **Certified Kubernetes Administrator (CKA)** (2024.11.08)
+- **AWS Certified Solutions Architect – Professional** (2026.11)
+- **NVIDIA-Certified Associate: Generative AI LLMs** (2025.11)
+- **Certified Kubernetes Administrator (CKA)** (2024.11)
 
----
+## Education
+
+**Seoul National University** | *2017.03 - 2025.02*
+
+- 지구환경과학부 학사, 계산과학 연합전공
 
 ## Languages
 
 - **Korean**: Native
-- **English**: TOEIC SPEAKING Advanced Low  
+- **English**: TOEIC Speaking Advanced Low
 - **Japanese**: JLPT N3
-
----
-
-## Education
-
-**Seoul National University** | *Graduated February 2025*
-
-- **Bachelor of Science in Earth and Environmental Sciences** (2017 - 2025)
-- **Bachelor of Science in Computational Sciences** (Interdisciplinary Major) (2022 - 2025)
-
----
-
-## Areas of Interest
-
-현재 **SRE, DevOps, LLMOps, AIOps** 분야에 특별한 관심을 갖고 있으며, 다음과 같은 영역에서 전문성을 키워나가고 있습니다:
-
-- **Site Reliability Engineering (SRE)**: 안정적이고 확장 가능한 서비스 운영
-- **DevOps**: 개발과 운영의 효율적인 통합 및 자동화
-- **LLMOps**: 대규모 언어 모델의 효율적인 배포 및 운영
-- **AIOps**: AI를 활용한 지능형 운영 시스템 구축
-
----
-
-*더 자세한 프로젝트 경험과 기술적 세부사항은 [GitHub](https://github.com/dongjangoon)와 [Blog](https://dongjangoon.github.io/)에서 확인하실 수 있습니다.*

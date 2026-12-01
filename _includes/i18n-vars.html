@@ -1,0 +1,15 @@
+{%- comment -%}
+  Sets two variables for the current page (Jekyll includes share the caller's scope).
+
+  content_lang      language of the content actually shown. A post without an English
+                    version is shown in Korean under /en/, so this is "ko" there.
+  canonical_prefix  "" or "/en". Prefix of the URL where this content really lives.
+{%- endcomment -%}
+{%- assign content_lang = site.active_lang -%}
+{%- if page.collection == "posts" -%}
+  {%- assign content_lang = page.lang | default: site.default_lang -%}
+{%- endif -%}
+{%- assign canonical_prefix = "" -%}
+{%- unless content_lang == site.default_lang -%}
+  {%- assign canonical_prefix = "/" | append: content_lang -%}
+{%- endunless -%}

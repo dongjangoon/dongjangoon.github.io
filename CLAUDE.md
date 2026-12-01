@@ -73,6 +73,28 @@ New posts follow the naming convention: `YYYY-MM-DD-title-with-hyphens.md`
   {: .notice--info}
   ```
 
+**English version (i18n)**:
+
+The site is built twice by `jekyll-polyglot`. Korean is the default language at `/`, English is at `/en/`. A post with no English file shows the Korean original under `/en/`.
+
+- An English post goes in `_posts/en/` with the **same filename** as the Korean original, and `lang: en` in the front matter. Do not add `lang` to Korean posts
+- Copy `layout`, `date`, `categories`, `tags` unchanged. Translate only `title` and `excerpt`. Category and tag slugs are never translated, so both languages share the same URL path
+- The AI notice in an English post is
+  ```markdown
+  **This post was written with the help of AI.**
+  {: .notice--info}
+  ```
+- Code blocks, logs, commands, and numbers are copied unchanged. Only Korean comments inside code are translated. Text inside images is left as is
+- Write it as an English technical post, not a sentence-by-sentence translation. Keep every claim, number, and the section order. No line of prose ends with a colon
+- Link to other posts with `{{ site.baseurl }}{% post_url ... %}` or a relative path. polyglot adds `/en` on the English site
+- A standalone English page is a second file with the same `permalink` and `lang: en` (see `about.markdown` and `about-en.markdown`). Keep the two About pages in sync
+- Theme overrides for i18n are `_layouts/default.html` (html lang, hreflang) and `_includes/masthead.html` (EN/KO switch). Both are copies of minimal-mistakes 4.27.3, so re-copy and re-apply when the theme version changes
+- Before committing, run
+  ```bash
+  python3 scripts/check_translation.py          # English posts vs. originals
+  bundle exec jekyll build && python3 scripts/check_site.py _site --i18n
+  ```
+
 **Required front matter**:
 ```yaml
 ---
@@ -88,7 +110,7 @@ excerpt: "Brief description for SEO and listings"
 ### Jekyll Configuration
 Key `_config.yml` settings:
 - **Permalink structure**: `/:categories/:year/:month/:day/:title/`
-- **Plugins**: remote-theme, feed, sitemap, seo-tag, paginate, gist, github-metadata, include-cache
+- **Plugins**: remote-theme, polyglot, feed, seo-tag, paginate, gist, github-metadata, include-cache (the sitemap is a template, `sitemap.xml`)
 - **Markdown**: Kramdown with GFM input
 - **Highlighter**: Rouge for syntax highlighting
 
