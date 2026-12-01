@@ -22,6 +22,8 @@ jobs:
         with:
           ruby-version: "3.3"
           bundler-cache: true
+      - name: Check translations
+        run: python3 scripts/check_translation.py
       - name: Build
         run: bundle exec jekyll build
         env:
