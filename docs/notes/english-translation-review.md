@@ -1,0 +1,27 @@
+# 영어 번역 검수 메모
+
+영어판을 만들면서 검수 에이전트가 "저자 확인 필요"로 남긴 항목이다. 번역은 한국어 원문을 그대로 따랐고, 아래 항목은 원문 자체가 모호하거나 오타, 기술적 불일치로 보이는 곳이다. 원문을 고치면 영어판도 같이 고쳐야 한다.
+
+## KV cache routing 시리즈
+
+- 3편. "전체 적중률도 0.07에서 0.25까지 올랐습니다"는 값처럼 읽히지만 표(0.78→0.85, 0.58→0.83) 기준으로는 증가폭이다. 영어판은 증가폭으로 옮겼다.
+- 3편. "1편에서 언급했던 5,000~12,000토큰짜리 프로덕션 시스템 프롬프트"라고 하지만 1편에는 이 수치가 없다.
+- 2편. "StatefulSet 3개"는 StatefulSet이 세 개인 것처럼 읽힌다. 영어판은 "StatefulSet with 3 replicas"로 옮겼다.
+- 2편. "밀려난 캐시를 CPU 메모리에 옮겨 두는 KV 오프로딩"은 3편의 "밀려날 때 옮기는 것이 아니라 미리 복사"와 어긋난다.
+
+## Speculative decoding 시리즈
+
+- 1편. "타깃은 Qwen3.8-27B(BF16)". 다른 곳의 타깃은 Qwen3-8B라서 오타처럼 보인다. 원문대로 두었다.
+
+## 2026-02 글
+
+- CRI gRPC 글. "`hostname`이라는 9바이트 문자열"인데 `hostname`은 8바이트다.
+- CRI gRPC 글. "JSON (텍스트, 58 bytes)"인데 예시 JSON은 약 87바이트다.
+- Langfuse 글. "기존 프로젝트에서는 Jaeger를 사용했지만"의 기존 프로젝트가 "실제 프로젝트", "저희 프로젝트"와 같은 프로젝트인지 불분명하다.
+- Langfuse 글. "테스트 환경을 만들고 있습니다"는 진행 중으로 읽히는데 글은 완료된 것으로 서술한다.
+- Prometheus Operator 글. "이것이 가능한 이유는 API Server의 API Aggregation Layer 때문입니다". CRD는 aggregation layer가 아니라 apiextensions-apiserver가 처리한다.
+- Prometheus Operator 글. Operator 그림은 `retention: 7d`인데 도입부와 CR은 15일이다.
+- Prometheus Operator 글. CRD 표는 scrape_config가 "Prometheus ConfigMap에" 들어간다고 하지만 뒤 절에서는 Secret이라고 한다.
+- Packet flow 글, 네트워크 심화 글. "이전 글" 링크 형식이 서로 다르다. `/kubernetes/kubernetes-packet-flow-multicluster` 는 실제 URL과 달라 깨진 링크로 보인다.
+- Packet flow 글. Pod sandbox, same-node, Transit Gateway 그림은 원문에서 테두리가 1~2칸 어긋나 있다. 한글이 없는 블록이라 영어판에도 그대로 남았다.
+- Resource creation flow 글. Control Plane 그림도 같은 이유로 테두리가 어긋난 채 남았다.
