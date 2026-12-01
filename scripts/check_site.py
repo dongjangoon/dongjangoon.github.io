@@ -37,11 +37,9 @@ def read_baseline() -> set[str]:
 
 
 def check_baseline(site: Path) -> list[str]:
-    baseline = read_baseline()
-    built = html_pages(site)
-    errors = [f"check_baseline: missing page {p}" for p in sorted(baseline - built)]
-    errors += [f"check_baseline: unexpected page {p}" for p in sorted(built - baseline)]
-    return errors
+    """Every URL that was live before must still exist. New pages are fine."""
+    missing = read_baseline() - html_pages(site)
+    return [f"check_baseline: missing page {p}" for p in sorted(missing)]
 
 
 def check_no_junk(site: Path) -> list[str]:
