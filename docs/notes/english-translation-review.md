@@ -25,3 +25,12 @@
 - Packet flow 글, 네트워크 심화 글. "이전 글" 링크 형식이 서로 다르다. `/kubernetes/kubernetes-packet-flow-multicluster` 는 실제 URL과 달라 깨진 링크로 보인다.
 - Packet flow 글. Pod sandbox, same-node, Transit Gateway 그림은 원문에서 테두리가 1~2칸 어긋나 있다. 한글이 없는 블록이라 영어판에도 그대로 남았다.
 - Resource creation flow 글. Control Plane 그림도 같은 이유로 테두리가 어긋난 채 남았다.
+
+## 2026-01 글
+
+- vLLM Kubernetes 배포 글. 파라미터 표의 "(awq, gptq, fp8)". `gptq` 표기가 오타인지 확인 필요.
+- AWQ 글. "Batch 32: +11% (… 연산량 차이로 역전 가능성)"이 "모든 배치 크기에서 AWQ가 우위"와 나란히 있어 어색하다. 영어판은 batch 32 이후의 가능성으로 옮겼다.
+- AWQ 글. "VRAM 사용량" 아래의 "GPU 사용률: ~60% / ~97%"는 VRAM 사용률을 뜻하는 것으로 보인다. 영어판은 "GPU utilization"으로 옮겼다.
+- systemd 글. "# 여러 파일 (없어도 에러 안남)" 아래에 `EnvironmentFile=-...` 한 줄만 있다. "여러 파일"이 맞지 않아 보인다.
+- systemd 글. `journalctl` 예시 날짜가 2026년 글인데 "2025-01-27"이다.
+- vCPU 글. `lscpu` 출력은 socket당 96코어, NUMA node 4개인데 NUMA 그림은 "48코어×2스레드", node 2개다.
