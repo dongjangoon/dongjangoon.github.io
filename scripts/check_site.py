@@ -13,6 +13,7 @@ import html
 import re
 import sys
 from pathlib import Path
+from urllib.parse import unquote
 
 REPO = Path(__file__).resolve().parent.parent
 BASELINE = REPO / "scripts" / "baseline-urls.txt"
@@ -211,8 +212,29 @@ def check_hreflang(site: Path) -> list[str]:
     return errors
 
 
+def check_sitemap(site: Path) -> list[str]:
+    """One sitemap at the root that lists every page in both languages."""
+    errors = []
+    if (site / LANG_PREFIX / "sitemap.xml").exists():
+        errors.append(f"check_sitemap: {LANG_PREFIX}/sitemap.xml should not exist")
+    xml = (site / "sitemap.xml").read_text(encoding="utf-8")
+    locs = {unquote(loc) for loc in re.findall(r"<loc>(.*?)</loc>", xml)}
+    for page in sample_pages(site) + ["about/index.html"]:
+        if page.startswith("page"):
+            continue
+        path = url_path(page)
+        for url in (f"{SITE_URL}{path}", f"{SITE_URL}/{LANG_PREFIX}{path}"):
+            if url not in locs:
+                errors.append(f"check_sitemap: {url} is not listed")
+    for post in published_posts():
+        url = post_url(site, post.name)
+        if url and f"{SITE_URL}{url_path(url)}" not in locs:
+            errors.append(f"check_sitemap: post {url} is not listed")
+    return errors
+
+
 PARITY_CHECKS = [check_baseline, check_no_junk]
-I18N_CHECKS = [check_en_tree, check_pagination, check_fallback, check_translated,
+I18N_CHECKS = [check_sitemap, check_en_tree, check_pagination, check_fallback, check_translated,
                check_listing_isolation, check_html_lang, check_switch, check_hreflang]
 
 
