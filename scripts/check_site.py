@@ -155,9 +155,65 @@ def check_listing_isolation(site: Path) -> list[str]:
     return errors
 
 
+SITE_URL = "https://dongjangoon.github.io"
+
+
+def sample_pages(site: Path) -> list[str]:
+    """Home, a listing page, a paginated page, and the newest post."""
+    pages = ["index.html", "categories/index.html", "page2/index.html"]
+    posts = [post_url(site, p.name) for p in published_posts()]
+    return pages + [u for u in posts if u][-1:]
+
+
+def url_path(page: str) -> str:
+    """'a/b/index.html' -> '/a/b/', 'index.html' -> '/'."""
+    return "/" + page[: -len("index.html")]
+
+
+def check_html_lang(site: Path) -> list[str]:
+    errors = []
+    for page in sample_pages(site):
+        for prefix, lang in (("", "ko"), (LANG_PREFIX + "/", "en")):
+            text = (site / (prefix + page)).read_text(encoding="utf-8")
+            if f'<html lang="{lang}"' not in text:
+                errors.append(f"check_html_lang: {prefix}{page} is not lang={lang}")
+    return errors
+
+
+def check_switch(site: Path) -> list[str]:
+    """The switch link points at the same page in the other language."""
+    errors = []
+    for page in sample_pages(site):
+        path = url_path(page)
+        for prefix, expected in (("", f"/{LANG_PREFIX}{path}"), (LANG_PREFIX + "/", path)):
+            text = (site / (prefix + page)).read_text(encoding="utf-8")
+            match = re.search(r'<a[^>]*class="lang-switch"[^>]*>', text)
+            href = re.search(r'href="([^"]*)"', match.group(0)) if match else None
+            if not href or href.group(1) != expected:
+                found = href.group(1) if href else "no link"
+                errors.append(f"check_switch: {prefix}{page} links to {found}, expected {expected}")
+            if f"/{LANG_PREFIX}/{LANG_PREFIX}/" in text:
+                errors.append(f"check_switch: {prefix}{page} contains a doubled language prefix")
+    return errors
+
+
+def check_hreflang(site: Path) -> list[str]:
+    errors = []
+    for page in sample_pages(site):
+        path = url_path(page)
+        expected = {"ko": f"{SITE_URL}{path}", "en": f"{SITE_URL}/{LANG_PREFIX}{path}"}
+        for prefix in ("", LANG_PREFIX + "/"):
+            text = (site / (prefix + page)).read_text(encoding="utf-8")
+            for lang, url in expected.items():
+                tags = re.findall(r"<link[^>]*hreflang=\"%s\"[^>]*>" % lang, text)
+                if not any(f'href="{url}"' in tag for tag in tags):
+                    errors.append(f"check_hreflang: {prefix}{page} has no hreflang={lang} link to {url}")
+    return errors
+
+
 PARITY_CHECKS = [check_baseline, check_no_junk]
 I18N_CHECKS = [check_en_tree, check_pagination, check_fallback, check_translated,
-               check_listing_isolation]
+               check_listing_isolation, check_html_lang, check_switch, check_hreflang]
 
 
 def main(argv: list[str]) -> int:

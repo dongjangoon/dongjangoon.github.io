@@ -1,0 +1,49 @@
+---
+---
+{%- comment -%}
+  Override of minimal-mistakes 4.27.3 _layouts/default.html.
+  Changes: html lang follows the active language, hreflang links, masthead not cached.
+{%- endcomment -%}
+
+<!doctype html>
+{% include copyright.html %}
+<html lang="{{ site.active_lang }}" class="no-js">
+  <head>
+    {% include head.html %}
+    {% include head/custom.html %}
+    {%- comment -%}
+      hreflang links. static_href keeps polyglot from rewriting them. The default-language
+      link must be a plain href right after hreflang="ko": polyglot already skips that exact
+      form, and wrapping it in static_href leaves a broken attribute behind.
+    {%- endcomment -%}
+    <link rel="alternate" hreflang="ko" href="{{ site.url }}{{ page.url }}">
+    <link rel="alternate" hreflang="en" {% static_href %}href="{{ site.url }}/en{{ page.url }}"{% endstatic_href %}>
+    <link rel="alternate" hreflang="x-default" {% static_href %}href="{{ site.url }}{{ page.url }}"{% endstatic_href %}>
+  </head>
+
+  <body class="layout--{{ page.layout | default: layout.layout }}{% if page.classes or layout.classes %}{{ page.classes | default: layout.classes | join: ' ' | prepend: ' ' }}{% endif %}" dir="{% if site.rtl %}rtl{% else %}ltr{% endif %}">
+    {% include_cached skip-links.html %}
+    {%- comment -%} Not cached: the language switch depends on the current page. {%- endcomment -%}
+    {% include masthead.html %}
+
+    <div class="initial-content">
+      {{ content }}
+      {% include after-content.html %}
+    </div>
+
+    {% if site.search == true %}
+      <div class="search-content">
+        {% include_cached search/search_form.html %}
+      </div>
+    {% endif %}
+
+    <div id="footer" class="page__footer">
+      <footer>
+        {% include footer/custom.html %}
+        {% include_cached footer.html %}
+      </footer>
+    </div>
+
+    {% include scripts.html %}
+  </body>
+</html>
