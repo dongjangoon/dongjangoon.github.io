@@ -13,7 +13,7 @@ lang: en
 
 ## Introduction
 
-In [part 1]({{ site.baseurl }}{% post_url 2026-11-21-kv-cache-routing-1-prefix-cache-and-routing %}), I built a Go proxy that routes on the prompt prefix and compared it with round robin. The cache hit rate rose from 0.71 to 0.90, and the throughput gap widened as the load went up.
+In [part 1]({{ site.baseurl }}{% post_url 2026-11-21-kv-cache-routing-1-prefix-cache-and-routing %}), I built a Go proxy that routes on the prompt prefix and compared it with round-robin. The cache hit rate rose from 0.71 to 0.90, and the throughput gap widened as the load went up.
 
 That left me with a question. If a proxy of about 400 lines gets this result, what does an inference scheduler like llm-d do better? So this time I moved the experiment to k3s and compared the Go proxy and llm-d under the same load, on top of the same vLLM pods.
 
@@ -29,8 +29,8 @@ The setup I deployed on top of that is as follows.
 
 | Component | Details |
 |---|---|
-| vLLM | 3 StatefulSet replicas (`vllm-0`, `vllm-1`, `vllm-2`), v0.33.0 |
-| Round robin | Go proxy (`-policy=rr`) |
+| vLLM | StatefulSet with 3 replicas (`vllm-0`, `vllm-1`, `vllm-2`), v0.33.0 |
+| Round-robin | Go proxy (`-policy=rr`) |
 | Go proxy | The prefix-aware proxy from part 1 (`-policy=prefix`) |
 | llm-d approximate | llm-d v1.0.0, approximate prefix routing |
 | llm-d precise | llm-d v1.0.0, precise prefix routing |
@@ -59,41 +59,41 @@ The value depends on the model and the GPU, and the one in the guide is for Qwen
 
 ## Comparing the four routers
 
-First I sent the same baseline load as in part 1 (48 conversations, 5 turns, concurrency 8, 4 system prompts), and a load with the number of system prompts raised to 32. I ran each condition 2 times, changing the order between runs.
+First I sent the same default load as in part 1 (48 conversations, 5 turns, a concurrency of 8, 4 system prompts), and a load with the number of system prompts raised to 32. I ran each condition 2 times, changing the order between runs.
 
 | Load | Policy | Hit rate | Throughput (tok/s) | TTFT p50 |
 |---|---|---|---|---|
-| Baseline | Round robin | 0.65\~0.66 | 725\~733 | 65\~66ms |
+| Default | Round-robin | 0.65\~0.66 | 725\~733 | 65\~66ms |
 | | Go proxy | 0.85 | 756\~778 | 62\~63ms |
 | | llm-d approximate | 0.84 | 764\~776 | 61\~64ms |
 | | llm-d precise | 0.85 | 757\~767 | 69\~70ms |
-| 32 system prompts | Round robin | 0.47\~0.49 | 668\~688 | 76\~77ms |
+| 32 system prompts | Round-robin | 0.47\~0.49 | 668\~688 | 76\~77ms |
 | | Go proxy | 0.79 | 763\~770 | 67\~70ms |
 | | llm-d approximate | 0.79 | 759\~772 | 71\~77ms |
 | | llm-d precise | 0.79 | 755\~762 | 76\~87ms |
 
-The three cache-aware routers had nearly the same hit rate, and with 32 system prompts all three came out at exactly 0.79. Only round robin was lower, at 0.47\~0.49.
+The three cache-aware routers had nearly the same hit rate, and with 32 system prompts all three came out at exactly 0.79. Only round-robin was lower, at 0.47\~0.49.
 
 I was a little surprised that precise mode did not have a higher hit rate than approximate mode, but on reflection there is nothing for approximate mode to get wrong under this load. The cache has plenty of room, so no blocks are evicted, and the pods stay up, so the cache is still where the request was sent. I set up the situations where approximate mode is wrong separately, later in this post.
 
 ## Raising the load
 
-Concurrency 8 does not saturate the GPU, so I increased the number of conversations to 96 and raised the number of concurrent conversations to 24 and 48.
+A concurrency of 8 does not saturate the GPU, so I increased the number of conversations to 96 and raised the number of concurrent conversations to 24 and 48.
 
 | Concurrent conversations | Policy | Hit rate | Throughput (tok/s) | TTFT p50 | TTFT p99 |
 |---|---|---|---|---|---|
-| 24 | Round robin | 0.71 | 1,684\~1,729 | 88\~89ms | 310\~324ms |
+| 24 | Round-robin | 0.71 | 1,684\~1,729 | 88\~89ms | 310\~324ms |
 | | Go proxy | 0.84\~0.85 | 1,976\~2,009 | 106\~111ms | 245\~254ms |
 | | llm-d approximate | 0.83 | 1,857\~1,896 | 92\~103ms | 350\~352ms |
 | | llm-d precise | 0.85 | 1,945\~1,957 | 123\~128ms | 344\~346ms |
-| 48 | Round robin | 0.69 | 2,436\~2,440 | 132\~150ms | 464\~472ms |
+| 48 | Round-robin | 0.69 | 2,436\~2,440 | 132\~150ms | 464\~472ms |
 | | Go proxy | 0.84 | 3,179\~3,203 | 170\~189ms | 365\~377ms |
 | | llm-d approximate | 0.82 | 2,865\~2,962 | 137\~180ms | 544\~576ms |
 | | llm-d precise | 0.85 | 3,000\~3,046 | 166\~217ms | 542\~559ms |
 
-With the load raised, the routers separated on throughput. At concurrency 48, round robin stayed at 2,440 tok/s, while the three cache-aware routers reached 2,865\~3,203 tok/s. Among those three the order was Go proxy, llm-d precise, llm-d approximate, and I did not expect the Go proxy to come out on top. llm-d's router is also written in Go, so the language is not the difference. The two differ in the criteria they use to spread requests based on load, and in llm-d a request passes through Envoy and several plugins, but I could not isolate which of these had an effect. These are also results from only 2 runs per condition, so they are not enough to say that the Go proxy is faster than llm-d.
+With the load raised, the routers separated on throughput. At a concurrency of 48, round-robin stayed at 2,440 tok/s, while the three cache-aware routers reached 2,865\~3,203 tok/s. Among those three the order was Go proxy, llm-d precise, llm-d approximate, and I did not expect the Go proxy to come out on top. llm-d's router is also written in Go, so the language is not the difference. The two differ in the criteria they use to spread requests based on load, and in llm-d a request passes through Envoy and several plugins, but I could not isolate which of these had an effect. These are also results from only 2 runs per condition, so they are not enough to say that the Go proxy is faster than llm-d.
 
-There are two more results I could not explain. The first is that the TTFT p50 of precise mode was among the highest (123\~128ms at concurrency 24). This may be the cost of asking vLLM to tokenize every request, but I did not measure it separately. The second is that at concurrency 24, round robin had the lowest TTFT p50 at 88\~89ms and yet the lowest throughput. I did not find the cause of this either.
+There are two more results I could not explain. The first is that the TTFT p50 of precise mode tended to be the highest (123\~128ms at a concurrency of 24). This may be the cost of asking vLLM to tokenize every request, but I did not measure it separately. The second is that at a concurrency of 24, round-robin had the lowest TTFT p50 at 88\~89ms and yet the lowest throughput. I did not find the cause of this either.
 
 ## Restarting only the router
 
@@ -109,9 +109,9 @@ The difference appeared on the first turn of each conversation. Precise mode hel
 
 In approximate mode, the record of where requests were sent exists only in the router's memory, so a restart makes it forget everything about what is on which pod. As a result, some first turns go to a pod that does not have the cache. Precise mode, on the other hand, subscribes to the events of the vLLM pods again after the restart, receives the events that vLLM has kept in its buffer from the beginning through the replay socket, and rebuilds the index. The router knows where the cache is even after it dies and comes back.
 
-From the second turn on, however, the three were the same again (0.85\~0.92). Approximate mode builds its record back up as it sends the first turns. So the difference in overall hit rate was only about 0.04\~0.07. The effect of a router restart can be said to be limited to the requests right after the restart.
+From the second turn on, however, the three were the same again (0.85\~0.92). Approximate mode builds its record back up as it sends the first turns. So the difference in overall hit rate was about 0.04\~0.07. The effect of a router restart can be said to be limited to the requests right after the restart.
 
-For reference, round robin's first-turn hit rate in the same experiment came out high, at 0.87\~0.91. This is because round robin spread every prefix evenly across the three pods while the cache was being filled, not because its routing was good.
+For reference, round-robin's first-turn hit rate in the same experiment came out high, at 0.87\~0.91. This is because round-robin spread every prefix evenly across the three pods while the cache was being filled, not because its routing was good.
 
 ## Changing the number of pods
 
@@ -167,8 +167,8 @@ Here is what I confirmed in part 2 about how the Go proxy and llm-d differ.
 
 | Situation | Result | Evidence |
 |---|---|---|
-| Cache hit rate in steady state | Same | 0.84\~0.85 on baseline, all three at 0.79 with 32 system prompts |
-| Throughput under high load | The three cache-aware routers are higher than round robin. The cause of the order among the three is unconfirmed | 2,440 vs. 2,865\~3,203 tok/s at concurrency 48 |
+| Cache hit rate in steady state | Same | 0.84\~0.85 under the default load, all three at 0.79 with 32 system prompts |
+| Throughput under high load | The three cache-aware routers are higher than round-robin. The cause of the order among the three is unconfirmed | 2,440 vs. 2,865\~3,203 tok/s at a concurrency of 48 |
 | Overhead of the Envoy hop | Unclear | Go proxy 38\~42ms vs. llm-d 41\~46ms |
 | Right after a router restart | Only precise holds | First turn 0.91 vs. 0.71 and 0.53\~0.63 |
 | When pods are removed | Only the Go proxy has errors | 15 errors with status 502 |

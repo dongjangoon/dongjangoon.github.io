@@ -212,7 +212,7 @@ There are limitations, of course.
 - The setup has 3 replicas sharing one GPU, so the numbers cannot be the same as in an environment with multiple GPUs.
 - I ran most conditions only 2 times, and the replica count comparison only 1 time.
 
-Having come this far, I wanted to know what llm-d does better if a Go proxy of roughly 400 lines can do this much. In [part 2]({{ site.baseurl }}{% post_url 2026-11-23-kv-cache-routing-2-go-proxy-vs-llm-d %}), I move the experiment to k3s and compare llm-d's approximate and precise modes with the Go proxy under the same load. I moved there because llm-d assumes k8s, and because I am more familiar with k8s. To give away the result, there was no difference in normal operation. The difference appeared when the router restarted or the number of pods changed.
+Having come this far, I wanted to know what llm-d does better if a Go proxy of roughly 400 lines can do this much. In [part 2]({{ site.baseurl }}{% post_url 2026-11-23-kv-cache-routing-2-go-proxy-vs-llm-d %}), I move the experiment to k3s and compare llm-d's approximate and precise modes with the Go proxy under the same load. I moved there because llm-d assumes k8s, and because I am more familiar with k8s. To give away the result, there was no difference in steady state. The difference appeared when the router restarted or the number of pods changed.
 
 ## References
 
