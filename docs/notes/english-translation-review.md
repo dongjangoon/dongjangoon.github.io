@@ -63,3 +63,13 @@
 - Cinder 글. "fsGroup을 3000으로 설정해도"인데 예시는 fsGroup 2000이다.
 - Cinder 글. excerpt "Storageclass로 … Driver로 사용하며"는 조사 오타로 보인다.
 - 원문은 "Openstack", "Github", "Storageclass"로 쓰지만 영어판은 "OpenStack", "GitHub", "StorageClass"로 통일했다.
+
+## 2025-09-10 글
+
+- Loki 배포 모드 글. "클라이언트에서 적절한 헤더를 전송하지 않으면 인증 에러가 발생합니다". `auth_enabled: false`면 Loki는 `X-Scope-OrgID`를 요구하지 않는다.
+- Loki 배포 모드 글. `kubectl create backup loki-backup-...` 은 kubectl 명령이 아니다.
+- Loki 배포 모드 글. `max_chunk_age` 주석 "청크 최대 보존 시간". 이 설정은 보존 기간이 아니라 flush 전까지의 시간이다.
+- 운영 최적화 글. "PVC Retain 정책". reclaim policy는 PVC가 아니라 PV/StorageClass의 속성이다.
+- 보안 강화 글. "오히려 ClusterRole의 특정 네임스페이스에서 재사용하기 위해"는 "ClusterRole을"의 오타로 보인다.
+- 보안 강화 글. "스테이징 네임스페이스만 허용"이 바로 위 주석("production만")과 어긋난다.
+- HA 글. "하지만 설정 자체는 비슷합니다"가 무엇과 비슷하다는 것인지 불분명하다.
