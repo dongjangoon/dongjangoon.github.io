@@ -34,3 +34,18 @@
 - systemd 글. "# 여러 파일 (없어도 에러 안남)" 아래에 `EnvironmentFile=-...` 한 줄만 있다. "여러 파일"이 맞지 않아 보인다.
 - systemd 글. `journalctl` 예시 날짜가 2026년 글인데 "2025-01-27"이다.
 - vCPU 글. `lscpu` 출력은 socket당 96코어, NUMA node 4개인데 NUMA 그림은 "48코어×2스레드", node 2개다.
+
+## 2025-11, 12 글
+
+- LLM 기초 노트(2025-11-04). 기술적으로 느슨해 보이는 문장을 원문 그대로 옮겼다.
+  - transformer. "첫 출력 토큰이 다음 트랜스포머 블록의 입력값으로 들어감" (다음 block이 아니라 다음 forward pass로 보인다)
+  - llm-inference. "사용자 입력과 중간 토큰을 종합하여 최종 토큰 생성 여부를 결정"
+  - llm-inference. "파라미터 크기를 줄여 메모리 대역폭 감소"
+  - kv-caching. "첫번째 토큰은 앞선 (N-1)개 토큰과의 조합을" (첫 번째인지 마지막 토큰인지)
+  - kv-caching. "각 레이어의 계산이 동시에 이루어짐"
+  - vllm-pagedattention. "동일한 개수의 토큰(바이트)"
+- GPU 할당 글. "GPU를 사용하는 Pod에서 GPU를 사용하지 않기 위해 `nvidia.com/gpu: 0`으로"를 "평소 GPU를 쓰는 Pod"로 해석해 옮겼다.
+- GPU 할당 글. "1번 카드", "1번 GPU"가 index 1인지 첫 번째 카드인지 불분명하다.
+- Redis 글. "Cluster Bus: 16379 포트 사용"은 기본 포트 6379일 때만 맞다(bus 포트 = data 포트 + 10000).
+- Redis 글. Redis Cluster 그림 안쪽 줄이 테두리보다 1칸 짧다(원문 그대로).
+- containerd 글. "opensearch 작업 역시도 … cordon 작업 과정이 먼저 선행되었어야 하는 부분입니다"를 "cordon부터 했어야 했다"로 옮겼다.
