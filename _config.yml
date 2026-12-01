@@ -5,7 +5,7 @@ minimal_mistakes_skin: "default" # "air", "aqua", "contrast", "dark", "dirt", "n
 # Site Configuration
 title: "Donghyun Kim"
 subtitle: "LLM Serving & GPU Platforms"
-name: "dongjangoon"
+name: "Donghyun Kim"
 description: >-
   Notes on LLM inference serving, GPU platforms, Kubernetes, and observability.
   Experiments and write-ups on vLLM, KV cache routing, speculative decoding, and running them in production.
@@ -26,7 +26,7 @@ analytics:
 
 # Author
 author:
-  name: "dongjangoon"
+  name: "Donghyun Kim"
   bio: "Software Engineer working on LLM inference serving and GPU platforms"
   location: "South Korea"
   email: 
