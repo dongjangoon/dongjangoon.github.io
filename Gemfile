@@ -1,10 +1,11 @@
 source "https://rubygems.org"
 
-# Use GitHub Pages for compatibility
-gem "github-pages", group: :jekyll_plugins
+# Built by GitHub Actions (.github/workflows/pages.yml), not the legacy Pages build
+gem "jekyll", "~> 4.3"
+gem "webrick"
 
-# Plugins for enhanced functionality
 group :jekyll_plugins do
+  gem "jekyll-remote-theme"
   gem "jekyll-feed", "~> 0.12"
   gem "jekyll-sitemap"
   gem "jekyll-seo-tag"
