@@ -2,12 +2,13 @@
 ---
 {%- comment -%}
   Override of minimal-mistakes 4.27.3 _layouts/default.html.
-  Changes: html lang follows the active language, hreflang links, masthead not cached.
+  Changes: html lang follows the language of the content (i18n-vars.html), hreflang links, masthead not cached.
 {%- endcomment -%}
 
+{%- include i18n-vars.html -%}
 <!doctype html>
 {% include copyright.html %}
-<html lang="{{ site.active_lang }}" class="no-js">
+<html lang="{{ content_lang }}" class="no-js">
   <head>
     {% include head.html %}
     {% include head/custom.html %}

@@ -3,31 +3,34 @@ layout: null
 sitemap: false
 ---
 {%- comment -%}
-  One sitemap for both languages. It is excluded from localization, so it is
-  rendered once (Korean build) and lists each URL at / and at /en/.
-  Paginated listing pages and the 404 page are left out.
+  Built once per language: /sitemap.xml lists the Korean URLs and /en/sitemap.xml the
+  English ones. A post without an English version is left out of the English sitemap
+  because /en/<post>/ only shows the Korean original. Paginated listing pages and the
+  404 page are left out. robots.txt points at both files.
 {%- endcomment -%}
 <?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
+{%- assign prefix = "" -%}
+{%- unless site.active_lang == site.default_lang -%}
+  {%- assign prefix = "/" | append: site.active_lang -%}
+{%- endunless -%}
 {%- comment -%} site.documents covers posts and the _pages collection. {%- endcomment -%}
 {%- assign docs = site.html_pages | concat: site.documents -%}
 {%- assign seen = "" -%}
 {%- for doc in docs -%}
   {%- assign marker = "|" | append: doc.url | append: "|" -%}
-  {%- assign prefix = doc.url | slice: 0, 5 -%}
-  {%- if doc.sitemap == false or doc.url == "/404.html" or prefix == "/page" or seen contains marker -%}
+  {%- assign head = doc.url | slice: 0, 5 -%}
+  {%- if doc.sitemap == false or doc.url == "/404.html" or head == "/page" or seen contains marker -%}
     {%- continue -%}
+  {%- endif -%}
+  {%- if doc.collection == "posts" -%}
+    {%- assign doc_lang = doc.lang | default: site.default_lang -%}
+    {%- unless doc_lang == site.active_lang -%}{%- continue -%}{%- endunless -%}
   {%- endif -%}
   {%- assign seen = seen | append: marker -%}
   {%- assign lastmod = doc.last_modified_at | default: doc.date %}
   <url>
-    <loc>{{ site.url }}{{ doc.url }}</loc>
-    {%- if lastmod %}
-    <lastmod>{{ lastmod | date_to_xmlschema }}</lastmod>
-    {%- endif %}
-  </url>
-  <url>
-    <loc>{{ site.url }}/en{{ doc.url }}</loc>
+    <loc>{{ site.url }}{{ prefix }}{{ doc.url }}</loc>
     {%- if lastmod %}
     <lastmod>{{ lastmod | date_to_xmlschema }}</lastmod>
     {%- endif %}

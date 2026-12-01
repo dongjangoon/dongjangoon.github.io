@@ -92,6 +92,26 @@ def page_title(path: Path) -> str:
     return html.unescape(match.group(1)).strip() if match else ""
 
 
+def html_lang(path: Path) -> str:
+    match = re.search(r'<html lang="([^"]*)"', path.read_text(encoding="utf-8"))
+    return match.group(1) if match else ""
+
+
+def meta_content(path: Path, prop: str) -> str:
+    match = re.search(r'<meta property="%s" content="([^"]*)"' % re.escape(prop),
+                      path.read_text(encoding="utf-8"))
+    return match.group(1) if match else ""
+
+
+def canonical(path: Path) -> str:
+    match = re.search(r'<link rel="canonical" href="([^"]*)"', path.read_text(encoding="utf-8"))
+    return match.group(1) if match else ""
+
+
+def is_published(post: Path) -> bool:
+    return front_matter(post).get("published") != "false"
+
+
 def published_posts() -> list[Path]:
     return [p for p in sorted(POSTS.glob("*.md")) if front_matter(p).get("published") != "false"]
 
@@ -112,7 +132,10 @@ def check_pagination(site: Path) -> list[str]:
 
 
 def check_fallback(site: Path) -> list[str]:
-    """A post without a translation shows the Korean original under /en/."""
+    """A post without a translation shows the Korean original under /en/.
+
+    The page is marked as Korean and its canonical URL is the Korean one.
+    """
     translated = {p.name for p in english_posts()}
     errors = []
     for post in published_posts():
@@ -125,21 +148,54 @@ def check_fallback(site: Path) -> list[str]:
         en_page = site / LANG_PREFIX / url
         if not en_page.is_file() or page_title(en_page) != page_title(site / url):
             errors.append(f"check_fallback: {LANG_PREFIX}/{url} does not fall back to the Korean post")
+            continue
+        if html_lang(en_page) != "ko":
+            errors.append(f"check_fallback: {LANG_PREFIX}/{url} is Korean but lang={html_lang(en_page)}")
+        if unquote(canonical(en_page)) != f"{SITE_URL}{url_path(url)}":
+            errors.append(f"check_fallback: {LANG_PREFIX}/{url} canonical is {canonical(en_page)}")
     return errors
 
 
 def check_translated(site: Path) -> list[str]:
+    """A post with a translation is English under /en/ and Korean at /."""
+    errors = []
+    for post in english_posts():
+        original = POSTS / post.name
+        if not original.is_file():
+            errors.append(f"check_translated: no Korean original for {post.name}")
+            continue
+        if not is_published(original):
+            continue  # neither language is built
+        url = post_url(site, post.name)
+        if url is None:
+            errors.append(f"check_translated: {post.name} not built")
+            continue
+        en_page = site / LANG_PREFIX / url
+        if html_lang(site / url) != "ko":
+            errors.append(f"check_translated: {url} should be lang=ko")
+        if html_lang(en_page) != "en" or front_matter(post).get("title", "") not in page_title(en_page):
+            errors.append(f"check_translated: {LANG_PREFIX}/{url} does not show the English post")
+    return errors
+
+
+def check_share_urls(site: Path) -> list[str]:
+    """og:url, canonical and share links of an English post use the /en/ URL."""
     errors = []
     for post in english_posts():
         url = post_url(site, post.name)
         if url is None:
-            errors.append(f"check_translated: no Korean page for {post.name}")
             continue
-        ko_title, en_title = page_title(site / url), page_title(site / LANG_PREFIX / url)
-        if not HANGUL.search(ko_title):
-            errors.append(f"check_translated: Korean page {url} has a non-Korean title")
-        if HANGUL.search(en_title) or front_matter(post).get("title", "") not in en_title:
-            errors.append(f"check_translated: {LANG_PREFIX}/{url} does not show the English post")
+        for prefix in ("", f"/{LANG_PREFIX}"):
+            page = site / (prefix.strip("/") + "/" + url if prefix else url)
+            expected = f"{SITE_URL}{prefix}{url_path(url)}"
+            text = page.read_text(encoding="utf-8")
+            if meta_content(page, "og:url") != expected:
+                errors.append(f"check_share_urls: {prefix}/{url} og:url is {meta_content(page, 'og:url')}")
+            if canonical(page) != expected:
+                errors.append(f"check_share_urls: {prefix}/{url} canonical is {canonical(page)}")
+            share = re.findall(r'linkedin\.com/shareArticle\?mini=true&(?:amp;)?url=([^"]*)"', text)
+            if share and share[0] != expected:
+                errors.append(f"check_share_urls: {prefix}/{url} LinkedIn share link is {share[0]}")
     return errors
 
 
@@ -149,6 +205,9 @@ def check_listing_isolation(site: Path) -> list[str]:
     listings += sorted(site.glob("page*/index.html"))
     errors = []
     for post in english_posts():
+        original = POSTS / post.name
+        if original.is_file() and front_matter(original).get("title") == front_matter(post).get("title"):
+            continue  # same title in both languages, nothing to tell apart
         title = html.escape(front_matter(post).get("title", ""), quote=False)
         for listing in listings:
             if title and title in listing.read_text(encoding="utf-8"):
@@ -212,29 +271,49 @@ def check_hreflang(site: Path) -> list[str]:
     return errors
 
 
+def sitemap_locs(path: Path) -> set[str]:
+    if not path.is_file():
+        return set()
+    return {unquote(loc) for loc in re.findall(r"<loc>(.*?)</loc>", path.read_text(encoding="utf-8"))}
+
+
 def check_sitemap(site: Path) -> list[str]:
-    """One sitemap at the root that lists every page in both languages."""
+    """Each language has a sitemap listing only pages that exist in that language."""
     errors = []
-    if (site / LANG_PREFIX / "sitemap.xml").exists():
-        errors.append(f"check_sitemap: {LANG_PREFIX}/sitemap.xml should not exist")
-    xml = (site / "sitemap.xml").read_text(encoding="utf-8")
-    locs = {unquote(loc) for loc in re.findall(r"<loc>(.*?)</loc>", xml)}
-    for page in sample_pages(site) + ["about/index.html"]:
-        if page.startswith("page"):
-            continue
-        path = url_path(page)
-        for url in (f"{SITE_URL}{path}", f"{SITE_URL}/{LANG_PREFIX}{path}"):
-            if url not in locs:
-                errors.append(f"check_sitemap: {url} is not listed")
+    ko = sitemap_locs(site / "sitemap.xml")
+    en = sitemap_locs(site / LANG_PREFIX / "sitemap.xml")
+    for path in ("/", "/about/", "/categories/"):
+        if f"{SITE_URL}{path}" not in ko:
+            errors.append(f"check_sitemap: {path} missing from sitemap.xml")
+        if f"{SITE_URL}/{LANG_PREFIX}{path}" not in en:
+            errors.append(f"check_sitemap: /{LANG_PREFIX}{path} missing from {LANG_PREFIX}/sitemap.xml")
+    if any(f"/{LANG_PREFIX}/" in loc for loc in ko):
+        errors.append("check_sitemap: sitemap.xml lists English URLs")
+    if any(not loc.startswith(f"{SITE_URL}/{LANG_PREFIX}/") for loc in en):
+        errors.append(f"check_sitemap: {LANG_PREFIX}/sitemap.xml lists non-English URLs")
+    translated = {p.name for p in english_posts()}
     for post in published_posts():
         url = post_url(site, post.name)
-        if url and f"{SITE_URL}{url_path(url)}" not in locs:
-            errors.append(f"check_sitemap: post {url} is not listed")
+        if url is None:
+            continue
+        if f"{SITE_URL}{url_path(url)}" not in ko:
+            errors.append(f"check_sitemap: post {url} missing from sitemap.xml")
+        listed = f"{SITE_URL}/{LANG_PREFIX}{url_path(url)}" in en
+        if listed != (post.name in translated):
+            state = "listed" if listed else "missing"
+            errors.append(f"check_sitemap: {LANG_PREFIX}/{url} is {state} in {LANG_PREFIX}/sitemap.xml")
     return errors
 
 
+def check_robots(site: Path) -> list[str]:
+    path = site / "robots.txt"
+    text = path.read_text(encoding="utf-8") if path.is_file() else ""
+    wanted = [f"Sitemap: {SITE_URL}/sitemap.xml", f"Sitemap: {SITE_URL}/{LANG_PREFIX}/sitemap.xml"]
+    return [f"check_robots: robots.txt lacks '{line}'" for line in wanted if line not in text]
+
+
 PARITY_CHECKS = [check_baseline, check_no_junk]
-I18N_CHECKS = [check_sitemap, check_en_tree, check_pagination, check_fallback, check_translated,
+I18N_CHECKS = [check_sitemap, check_robots, check_share_urls, check_en_tree, check_pagination, check_fallback, check_translated,
                check_listing_isolation, check_html_lang, check_switch, check_hreflang]
 
 

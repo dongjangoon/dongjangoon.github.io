@@ -76,7 +76,7 @@ collections:
 # fall back to the Korean one under /en/.
 languages: ["ko", "en"]
 default_lang: "ko"
-exclude_from_localization: ["assets", "sitemap.xml", "robots.txt"]
+exclude_from_localization: ["assets", "robots.txt"]
 parallel_localization: false
 
 # Reading Files
