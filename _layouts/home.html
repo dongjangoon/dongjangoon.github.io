@@ -13,8 +13,16 @@ layout: default
 
     <h3 class="archive__subtitle">{{ site.data.ui-text[site.locale].recent_posts | default: "Recent Posts" }}</h3>
 
-    {% if paginator %}
+    {%- comment -%}
+      The home page (page 1) lists every post and has no pager. /page2/ onwards stay
+      paginated because those URLs are already public. This is what the site served
+      while index.markdown and index.html both wrote /index.html and the unpaginated
+      one won; index.markdown is gone and the behaviour is now explicit.
+    {%- endcomment -%}
+    {% assign show_pager = false %}
+    {% if paginator and paginator.page > 1 %}
       {% assign posts = paginator.posts %}
+      {% assign show_pager = true %}
     {% else %}
       {% assign posts = site.posts %}
     {% endif %}
@@ -27,6 +35,6 @@ layout: default
       {% endfor %}
     </div>
 
-    {% include paginator.html %}
+    {% if show_pager %}{% include paginator.html %}{% endif %}
   </div>
 </div>

@@ -100,12 +100,12 @@ def html_lang(path: Path) -> str:
 def meta_content(path: Path, prop: str) -> str:
     match = re.search(r'<meta property="%s" content="([^"]*)"' % re.escape(prop),
                       path.read_text(encoding="utf-8"))
-    return match.group(1) if match else ""
+    return unquote(match.group(1)) if match else ""
 
 
 def canonical(path: Path) -> str:
     match = re.search(r'<link rel="canonical" href="([^"]*)"', path.read_text(encoding="utf-8"))
-    return match.group(1) if match else ""
+    return unquote(match.group(1)) if match else ""
 
 
 def is_published(post: Path) -> bool:
@@ -194,7 +194,7 @@ def check_share_urls(site: Path) -> list[str]:
             if canonical(page) != expected:
                 errors.append(f"check_share_urls: {prefix}/{url} canonical is {canonical(page)}")
             share = re.findall(r'linkedin\.com/shareArticle\?mini=true&(?:amp;)?url=([^"]*)"', text)
-            if share and share[0] != expected:
+            if share and unquote(share[0]) != expected:
                 errors.append(f"check_share_urls: {prefix}/{url} LinkedIn share link is {share[0]}")
     return errors
 
@@ -249,7 +249,7 @@ def check_switch(site: Path) -> list[str]:
             text = (site / (prefix + page)).read_text(encoding="utf-8")
             match = re.search(r'<a[^>]*class="lang-switch"[^>]*>', text)
             href = re.search(r'href="([^"]*)"', match.group(0)) if match else None
-            if not href or href.group(1) != expected:
+            if not href or unquote(href.group(1)) != expected:
                 found = href.group(1) if href else "no link"
                 errors.append(f"check_switch: {prefix}{page} links to {found}, expected {expected}")
             if f"/{LANG_PREFIX}/{LANG_PREFIX}/" in text:
@@ -266,7 +266,7 @@ def check_hreflang(site: Path) -> list[str]:
             text = (site / (prefix + page)).read_text(encoding="utf-8")
             for lang, url in expected.items():
                 tags = re.findall(r"<link[^>]*hreflang=\"%s\"[^>]*>" % lang, text)
-                if not any(f'href="{url}"' in tag for tag in tags):
+                if not any(f'href="{url}"' in unquote(tag) for tag in tags):
                     errors.append(f"check_hreflang: {prefix}{page} has no hreflang={lang} link to {url}")
     return errors
 
@@ -312,7 +312,24 @@ def check_robots(site: Path) -> list[str]:
     return [f"check_robots: robots.txt lacks '{line}'" for line in wanted if line not in text]
 
 
-PARITY_CHECKS = [check_baseline, check_no_junk]
+def check_home_lists_all(site: Path) -> list[str]:
+    """The home page lists every published post, as it did before the i18n change.
+
+    index.html and index.markdown used to collide and the unpaginated one won, so the
+    live home page has always shown the full list while /pageN/ stayed paginated.
+    """
+    expected = len(published_posts())
+    errors = []
+    for home in (site / "index.html", site / LANG_PREFIX / "index.html"):
+        if not home.is_file():
+            continue
+        items = len(re.findall(r'class="archive__item-title', home.read_text(encoding="utf-8")))
+        if items != expected:
+            errors.append(f"check_home_lists_all: {home.relative_to(site)} lists {items} posts, expected {expected}")
+    return errors
+
+
+PARITY_CHECKS = [check_baseline, check_no_junk, check_home_lists_all]
 I18N_CHECKS = [check_sitemap, check_robots, check_share_urls, check_en_tree, check_pagination, check_fallback, check_translated,
                check_listing_isolation, check_html_lang, check_switch, check_hreflang]
 
