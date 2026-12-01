@@ -110,7 +110,7 @@ excerpt: "Brief description for SEO and listings"
 ### Jekyll Configuration
 Key `_config.yml` settings:
 - **Permalink structure**: `/:categories/:year/:month/:day/:title/`
-- **Plugins**: remote-theme, feed, sitemap, seo-tag, paginate, gist, github-metadata, include-cache
+- **Plugins**: remote-theme, polyglot, feed, seo-tag, paginate, gist, github-metadata, include-cache (the sitemap is a template, `sitemap.xml`)
 - **Markdown**: Kramdown with GFM input
 - **Highlighter**: Rouge for syntax highlighting
 
