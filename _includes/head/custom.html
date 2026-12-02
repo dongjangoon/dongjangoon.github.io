@@ -295,6 +295,36 @@
   justify-content: center;
 }
 
+/* Masthead controls that stay visible at every width (language switch, dark mode) */
+.masthead__actions {
+  display: flex;
+  align-items: center;
+  flex: none;
+  margin-left: 0.5rem;
+}
+
+.greedy-nav .masthead__actions .lang-switch {
+  margin: 0;
+  padding: 0.5rem;
+  font-size: 0.85em;
+  font-weight: bold;
+  letter-spacing: 0.03em;
+}
+
+.masthead__actions .dark-mode-toggle {
+  width: 2.2rem;
+}
+
+/* Below the theme's 768px breakpoint every menu link goes into the hamburger menu.
+   The greedy nav script moves a link out when it does not fit, so each link is
+   made as wide as the viewport there. Links already inside .hidden-links are not affected. */
+@media (max-width: 767.98px) {
+  .greedy-nav .visible-links .masthead__menu-item {
+    min-width: 100vw;
+    visibility: hidden;
+  }
+}
+
 .dark-mode-toggle:hover {
   color: var(--link-color);
 }

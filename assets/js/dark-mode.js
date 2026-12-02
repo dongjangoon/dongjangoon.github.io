@@ -10,23 +10,9 @@
 
   // Wait for DOM to be ready
   document.addEventListener('DOMContentLoaded', function() {
-    // Create toggle button
-    const toggleBtn = document.createElement('button');
-    toggleBtn.className = 'dark-mode-toggle';
-    toggleBtn.setAttribute('aria-label', 'Toggle dark mode');
-    toggleBtn.innerHTML = `
-      <i class="fas fa-moon moon-icon"></i>
-      <i class="fas fa-sun sun-icon"></i>
-    `;
-
-    // Insert toggle button into navigation
-    const nav = document.querySelector('.greedy-nav .visible-links');
-    if (nav) {
-      const li = document.createElement('li');
-      li.className = 'masthead__menu-item';
-      li.appendChild(toggleBtn);
-      nav.appendChild(li);
-    }
+    // The button is part of _includes/masthead.html
+    const toggleBtn = document.querySelector('.dark-mode-toggle');
+    if (!toggleBtn) return;
 
     // Toggle function
     toggleBtn.addEventListener('click', function() {
