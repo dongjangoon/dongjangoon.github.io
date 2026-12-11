@@ -26,13 +26,12 @@ LLM 추론 서빙과 GPU 플랫폼을 다루는 소프트웨어 엔지니어 김
 
 온프레미스 AI 플랫폼의 Azure 기반 재해 복구 구성
 
-- 온프레미스 RKE2/Rancher와 Azure AKS 사이의 DR 아키텍처를 설계하고, failover 테스트를 완료한 뒤 failover runbook을 작성
-- 사내 코딩 어시스턴트용 Qwen3.8-27B를 speculative decoding(모델 내장 MTP head)으로 서빙했고, 운영 트래픽 7일 기준 draft acceptance rate 약 70%를 확인
-- LiteLLM 기반 LLM Gateway를 도입해 LLM 호출의 진입점을 하나로 통합
+- 온프레미스 RKE2/Rancher와 Azure AKS 사이의 DR에서 애플리케이션·AI 서비스 계층의 복구 아키텍처를 담당(AKS 인프라와 데이터 계층 복제·전환은 MSP 담당). Helm Chart 공통화와 센터별 values 분리, 반대 센터 사전 배포로 신규 빌드 없이 전환되게 구성했고, DR 전환 테스트와 절차서 작성을 완료
+- 축소 DR 환경의 GPU 구성(gpt-oss-120b의 H100 TP2 등)을 검토하고, Locust로 운영/DR 두 환경의 성능 테스트를 수행
 
 #### XXX 기관 Gen AI 플랫폼 구축 프로젝트 (2025.07 - 2026.05)
 
-사용자 400만 명 규모의 IaaS + PaaS 하이브리드 멀티 클러스터 플랫폼
+서비스 대상 약 400만 명 규모의 IaaS + PaaS 하이브리드 멀티 클러스터 플랫폼
 
 - B200 GPU Farm에서 gpt-oss-120b, Qwen 시리즈, EXAONE 4.0, Gemma 4, Whisper를 서빙. LLM에는 GPU를 통째로 할당하고 embedding, OCR, STT 모델은 MIG로 GPU를 분할
 - Prometheus metric trigger와 업무 시간 warm-up용 cron trigger를 결합한 KEDA 기반 vLLM autoscaling 설계

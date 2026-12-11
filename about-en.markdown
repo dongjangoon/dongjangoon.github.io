@@ -27,13 +27,12 @@ I'm Donghyun Kim, a software engineer working on LLM inference serving and GPU p
 
 Azure-based disaster recovery for an on-premise AI platform.
 
-- Designed a DR architecture between on-premise RKE2/Rancher and Azure AKS, completed the failover test, and wrote the failover runbook.
-- Served Qwen3.8-27B for an in-house coding assistant with speculative decoding (the model's built-in MTP head), with a draft acceptance rate of about 70% over 7 days of production traffic.
-- Introduced a LiteLLM-based LLM gateway that gives LLM calls a single entry point.
+- Owned the recovery architecture for the application and AI service layers in a DR setup between on-premise RKE2/Rancher and Azure AKS (the MSP handled AKS infrastructure and data-layer replication and failover). Shared Helm charts with per-site values and pre-deployed the standby site so failover needs no new builds, then completed the DR failover test and wrote the runbook.
+- Reviewed GPU layouts for the reduced DR site (such as gpt-oss-120b on H100 with TP2) and ran Locust load tests against both the production and DR environments.
 
 #### Gen AI Platform for a public institution (Jul 2025 – May 2026)
 
-Hybrid IaaS + PaaS multi-cluster platform serving 4M users.
+Hybrid IaaS + PaaS multi-cluster platform for a service population of about 4M.
 
 - Served gpt-oss-120b, the Qwen series, EXAONE 4.0, Gemma 4, and Whisper on a B200 GPU farm, giving LLMs full GPUs and partitioning GPUs with MIG for embedding, OCR, and STT models.
 - Designed KEDA-based vLLM autoscaling that combines Prometheus metric triggers with a cron warm-up for business hours.
